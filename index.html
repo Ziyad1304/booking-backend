@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Book Now</title>
+<style>
+body { font-family: Arial; max-width: 400px; margin: 50px auto; padding: 20px; }
+input, select { width: 100%; padding: 10px; margin: 8px 0; }
+button { width: 100%; padding: 12px; background: #007bff; color: white; border: none; cursor: pointer; }
+#msg { margin-top: 15px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h2>Book Your Service</h2>
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<select id="service">
+<option value="Haircut">Haircut</option>
+<option value="Facial">Facial</option>
+<option value="Massage">Massage</option>
+</select>
+<input id="date" type="date">
+<button onclick="bookNow()">Book Now</button>
+<p id="msg"></p>
+<h3>All Bookings:</h3>
+<div id="list"></div>
+
+<script>
+async function bookNow() {
+  const data = {
+    name: document.getElementById('name').value,
+    phone: document.getElementById('phone').value,
+    service: document.getElementById('service').value,
+    date: document.getElementById('date').value
+  };
+  const res = await fetch('http://localhost:5000/api/book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  const result = await res.json();
+  document.getElementById('msg').innerText = result.message;
+  loadBookings();
+}
+async function loadBookings() {
+  const res = await fetch('http://localhost:5000/api/bookings');
+  const bookings = await res.json();
+  document.getElementById('list').innerHTML = bookings.map(b => `<p>${b.name} - ${b.service} - ${b.date}</p>`).join('');
+}
+loadBookings();
+</script>
+</body>
+</html>
